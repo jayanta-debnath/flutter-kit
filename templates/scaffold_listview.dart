@@ -2,20 +2,20 @@ import 'dart:async';
 
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:synchronized/synchronized.dart';
-import 'package:vkhpackages/vkhpackages.dart';
+import 'package:flutterkit/flutterkit.dart';
 
 class NotificationPage extends StatefulWidget {
   final String title;
   final String? splashImage;
   final List<NotificationEntry>? prefilledNotifications;
 
-  const NotificationPage(
-      {super.key,
-      required this.title,
-      this.splashImage,
-      this.prefilledNotifications});
+  const NotificationPage({
+    super.key,
+    required this.title,
+    this.splashImage,
+    this.prefilledNotifications,
+  });
 
   @override
   // ignore: library_private_types_in_public_api
@@ -75,14 +75,18 @@ class _NotificationPageState extends State<NotificationPage> {
         if (widget.prefilledNotifications != null) {
           _notifications.addAll(widget.prefilledNotifications!);
         } else {
-          Map<String, dynamic> notificationsRaw =
-              await FB().getJson(path: dbpath, silent: true);
-          _notifications.addAll(notificationsRaw.entries.map(
-            (entry) {
+          Map<String, dynamic> notificationsRaw = await FB().getJson(
+            path: dbpath,
+            silent: true,
+          );
+          _notifications.addAll(
+            notificationsRaw.entries.map((entry) {
               return Utils().convertRawToDatatype(
-                  entry.value, NotificationEntry.fromJson);
-            },
-          ));
+                entry.value,
+                NotificationEntry.fromJson,
+              );
+            }),
+          );
           _notifications.sort((a, b) => b.timestamp.compareTo(a.timestamp));
         }
 
@@ -100,8 +104,9 @@ class _NotificationPageState extends State<NotificationPage> {
 
   void _addData(Map data) {
     setState(() {
-      _notifications
-          .add(Utils().convertRawToDatatype(data, NotificationEntry.fromJson));
+      _notifications.add(
+        Utils().convertRawToDatatype(data, NotificationEntry.fromJson),
+      );
       _notifications.sort((a, b) => b.timestamp.compareTo(a.timestamp));
     });
   }
@@ -184,10 +189,13 @@ class _NotificationPageState extends State<NotificationPage> {
             child: Padding(
               padding: const EdgeInsets.all(8.0),
               child: Center(
-                  child: ListView.builder(
-                      itemCount: _notifications.length,
-                      itemBuilder: (BuildContext context, int index) =>
-                          _createNotificationTile(index))),
+                child: ListView.builder(
+                  itemCount: _notifications.length,
+                  itemBuilder:
+                      (BuildContext context, int index) =>
+                          _createNotificationTile(index),
+                ),
+              ),
             ),
           ),
         ),

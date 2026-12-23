@@ -1,5 +1,5 @@
-name: vkhpackages
-description: "A new Flutter package project."
+name: flutterkit
+description: "A bunch of commonly used flutter widgets and utilities"
 version: 0.0.1
 homepage:
 

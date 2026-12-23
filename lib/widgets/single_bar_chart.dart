@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:vkhpackages/vkhpackages.dart';
+import 'package:flutterkit/flutterkit.dart';
 
 /// A reusable widget that displays a horizontal bar chart with a percentage value.
 ///
@@ -99,7 +99,8 @@ class SingleBarChartState extends State<SingleBarChart> {
               child: Center(
                 child: Text(
                   _label,
-                  style: widget.textStyle ??
+                  style:
+                      widget.textStyle ??
                       TextStyle(
                         color: _percentage > 0.5 ? Colors.white : Colors.black,
                         fontWeight: FontWeight.bold,

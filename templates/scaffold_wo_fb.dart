@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:synchronized/synchronized.dart';
-import 'package:vkhpackages/vkhpackages.dart';
+import 'package:flutterkit/flutterkit.dart';
 
 class Inventory extends StatefulWidget {
   final String title;
