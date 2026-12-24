@@ -2,8 +2,9 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutterkit/flutterkit.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:image_picker/image_picker.dart';
@@ -329,7 +330,7 @@ class Widgets {
                       barcodeCapture.barcodes.firstOrNull?.rawValue;
                   if (value != null && value.isNotEmpty) {
                     callback(value);
-                    Navigator.of(context).pop();
+                    Navigator.of(dialogContext).pop();
                   }
                 },
               ),
