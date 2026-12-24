@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutterkit/flutterkit.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 class Widgets {
   static final Widgets _instance = Widgets._internal();
@@ -297,6 +298,50 @@ class Widgets {
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> showBarcodeScanner(
+    BuildContext context,
+    void Function(String) callback,
+  ) async {
+    showDialog<bool>(
+      context: context,
+      barrierDismissible: false, // Prevents closing by tapping outside
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          content: Container(
+            width: 150,
+            height: 100,
+            decoration: BoxDecoration(
+              color: Colors.blue.shade100,
+              border: Border.all(color: Colors.blue, width: 2),
+            ),
+            child: Center(
+              child: MobileScanner(
+                onDetect: (BarcodeCapture barcodeCapture) {
+                  final String? value =
+                      barcodeCapture.barcodes.firstOrNull?.rawValue;
+                  if (value != null && value.isNotEmpty) {
+                    callback(value);
+                    Navigator.of(context).pop();
+                  }
+                },
+              ),
+            ),
+          ),
+          actions: [
+            OutlinedButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text("Cancel"),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text("Capture"),
+            ),
+          ],
+        );
+      },
     );
   }
 
