@@ -335,10 +335,6 @@ class Widgets {
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: Text("Cancel"),
             ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text("Capture"),
-            ),
           ],
         );
       },
