@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -311,6 +312,33 @@ class Utils {
   Future<void> setUserBasics(UserBasics userbasics) async {
     _userbasics = userbasics;
     await LS().write('userbasics', jsonEncode(userbasics.toJson()));
+  }
+
+  Future<void> uploadFileToDrive(String path, String fileName) async {
+    File file = File(path);
+
+    const scriptUrl =
+        'https://script.google.com/macros/s/AKfycbzNKF6XcGZVGKJcsa2MeNHUXihzn9g3X2nYRG6odDFodp2t4oiNlvnYDFeeCLs71Css/exec';
+
+    // Read file as bytes and encode to Base64
+    List<int> fileBytes = await file.readAsBytes();
+    String base64File = base64Encode(fileBytes);
+
+    final response = await http.post(
+      Uri.parse(scriptUrl),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'fileName': fileName,
+        'mimeType': 'image/jpeg', // Change based on your file type
+        'fileBase64': base64File,
+      }),
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 302) {
+      print('Upload response: ${response.body}');
+    } else {
+      print('Failed with status: ${response.statusCode}');
+    }
   }
 
   String convertTimestampToDbKey(DateTime timestamp) {
