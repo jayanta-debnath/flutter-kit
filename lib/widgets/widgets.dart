@@ -311,6 +311,7 @@ class Widgets {
     BuildContext context,
     void Function(String) callback,
   ) async {
+    bool hasScanned = false;
     showDialog<bool>(
       context: context,
       barrierDismissible: false, // Prevents closing by tapping outside
@@ -326,9 +327,11 @@ class Widgets {
             child: Center(
               child: MobileScanner(
                 onDetect: (BarcodeCapture barcodeCapture) {
+                  if (hasScanned) return;
                   final String? value =
                       barcodeCapture.barcodes.firstOrNull?.rawValue;
                   if (value != null && value.isNotEmpty) {
+                    hasScanned = true;
                     callback(value);
                     Navigator.of(dialogContext).pop();
                   }

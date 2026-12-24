@@ -314,7 +314,11 @@ class Utils {
     await LS().write('userbasics', jsonEncode(userbasics.toJson()));
   }
 
-  Future<void> uploadFileToDrive(String path, String fileName) async {
+  Future<void> uploadFileToDrive(
+    String path,
+    String fileName, {
+    bool? deleteFile,
+  }) async {
     File file = File(path);
 
     const scriptUrl =
@@ -335,9 +339,13 @@ class Utils {
     );
 
     if (response.statusCode == 200 || response.statusCode == 302) {
-      print('Upload response: ${response.body}');
+      // nothing to do
     } else {
-      print('Failed with status: ${response.statusCode}');
+      Toaster().error('Upload Failed');
+    }
+
+    if (deleteFile != null && deleteFile) {
+      file.delete();
     }
   }
 
