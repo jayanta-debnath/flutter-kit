@@ -1,7 +1,12 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutterkit/flutterkit.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 class Widgets {
@@ -339,6 +344,76 @@ class Widgets {
         );
       },
     );
+  }
+
+  Future<String?> showCamera({bool square = false}) async {
+    try {
+      final picker = ImagePicker();
+
+      // Open the camera and allow capture
+      // Note: No BuildContext here. We return the path or null directly.
+      final XFile? image = await picker.pickImage(source: ImageSource.camera);
+
+      if (image != null) {
+        debugPrint('Camera picked an image');
+
+        // ImagePicker does not support aspect-ratio cropping directly,
+        // so center-crop to 1:1 after capture when requested.
+        if (square && !kIsWeb) {
+          return await _cropToSquare(image);
+        }
+
+        // The path is available in `image.path`
+        return image.path;
+      }
+
+      // If null, user cancelled or didn't pick
+      debugPrint('No image picked (User cancelled)');
+
+      // Return null to indicate cancellation/empty
+      return null;
+    } catch (e) {
+      debugPrint('Error opening camera: $e');
+      // Don't show SnackBar here because we don't have a valid context yet.
+      // We can log it for debugging.
+      rethrow;
+    }
+  }
+
+  Future<String> _cropToSquare(XFile image) async {
+    final Uint8List bytes = await image.readAsBytes();
+    final ui.Codec codec = await ui.instantiateImageCodec(bytes);
+    final ui.FrameInfo frame = await codec.getNextFrame();
+    final ui.Image src = frame.image;
+
+    final int size = src.width < src.height ? src.width : src.height;
+    final double offsetX = (src.width - size) / 2;
+    final double offsetY = (src.height - size) / 2;
+
+    final ui.PictureRecorder recorder = ui.PictureRecorder();
+    final ui.Canvas canvas = ui.Canvas(recorder);
+    canvas.drawImageRect(
+      src,
+      Rect.fromLTWH(offsetX, offsetY, size.toDouble(), size.toDouble()),
+      Rect.fromLTWH(0, 0, size.toDouble(), size.toDouble()),
+      Paint(),
+    );
+
+    final ui.Image cropped = await recorder.endRecording().toImage(size, size);
+    final ByteData? byteData = await cropped.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
+    src.dispose();
+    cropped.dispose();
+    codec.dispose();
+
+    if (byteData == null) {
+      throw Exception('Failed to encode cropped image');
+    }
+
+    final File outFile = File('${image.path}_square.png');
+    await outFile.writeAsBytes(byteData.buffer.asUint8List());
+    return outFile.path;
   }
 
   Widget showColorpicker({
