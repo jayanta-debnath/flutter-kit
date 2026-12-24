@@ -346,36 +346,30 @@ class Widgets {
     );
   }
 
-  Future<String?> showCamera({bool square = false}) async {
+  Future<String?> showCamera({bool square = false, bool lowres = false}) async {
     try {
       final picker = ImagePicker();
 
-      // Open the camera and allow capture
-      // Note: No BuildContext here. We return the path or null directly.
-      final XFile? image = await picker.pickImage(source: ImageSource.camera);
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.camera,
+        // Native resize: dramatically speeds up capture, decoding, and cropping
+        maxWidth: lowres ? 800 : 1920,
+        maxHeight: lowres ? 800 : 1920,
+        imageQuality: lowres ? 75 : 90, // Must be 0–100
+      );
 
-      if (image != null) {
-        debugPrint('Camera picked an image');
-
-        // ImagePicker does not support aspect-ratio cropping directly,
-        // so center-crop to 1:1 after capture when requested.
-        if (square && !kIsWeb) {
-          return await _cropToSquare(image);
-        }
-
-        // The path is available in `image.path`
-        return image.path;
+      if (image == null) {
+        debugPrint('No image picked (User cancelled)');
+        return null;
       }
 
-      // If null, user cancelled or didn't pick
-      debugPrint('No image picked (User cancelled)');
+      if (square && !kIsWeb) {
+        return await _cropToSquare(image);
+      }
 
-      // Return null to indicate cancellation/empty
-      return null;
+      return image.path;
     } catch (e) {
       debugPrint('Error opening camera: $e');
-      // Don't show SnackBar here because we don't have a valid context yet.
-      // We can log it for debugging.
       rethrow;
     }
   }
