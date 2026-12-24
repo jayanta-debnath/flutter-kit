@@ -7,14 +7,12 @@ export 'common/fs.dart';
 export 'common/fb.dart';
 export 'common/local_storage.dart';
 export 'common/theme.dart';
-export 'common/themeGaruda.dart';
 export 'common/utils.dart';
 export 'common/time.dart';
 
 export 'widgets/widgets.dart';
 export 'widgets/auth.dart';
 export 'widgets/loading_overlay.dart';
-export 'widgets/support.dart';
 export 'widgets/date_header.dart';
 export 'widgets/year_header.dart';
 export 'widgets/radio_row.dart';
