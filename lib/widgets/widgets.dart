@@ -411,6 +411,8 @@ class Widgets {
 
     final File outFile = File('${image.path}_square.png');
     await outFile.writeAsBytes(byteData.buffer.asUint8List());
+
+    File(image.path).delete();
     return outFile.path;
   }
 
