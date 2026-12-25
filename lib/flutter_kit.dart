@@ -9,7 +9,7 @@ export 'common/theme.dart';
 export 'common/utils.dart';
 export 'common/time.dart';
 
-export 'widgets/widgets.dart';
+export 'widgets/jwidgets.dart';
 export 'widgets/auth.dart';
 export 'widgets/loading_overlay.dart';
 export 'widgets/date_header.dart';

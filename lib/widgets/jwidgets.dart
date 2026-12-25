@@ -10,16 +10,16 @@ import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-class Widgets {
-  static final Widgets _instance = Widgets._internal();
+class JWidgets {
+  static final JWidgets _instance = JWidgets._internal();
   static final double maxCardWidth = 400;
   static final double maxScreenHeight = 1000;
 
-  factory Widgets() {
+  factory JWidgets() {
     return _instance;
   }
 
-  Widgets._internal() {
+  JWidgets._internal() {
     // init
   }
 

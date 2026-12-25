@@ -89,7 +89,7 @@ class _InventoryState extends State<Inventory> {
                       const SizedBox(height: 10),
 
                       // your widgets here
-                      Widgets().createTopLevelCard(
+                      JWidgets().createTopLevelCard(
                         context: context,
                         child: ListTile(
                           title: Text("Hello World"),

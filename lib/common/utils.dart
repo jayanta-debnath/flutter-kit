@@ -66,7 +66,7 @@ class Utils {
         msg += "\n\nPlease contact admin for new version";
       }
 
-      Widgets().showMessage(context, msg);
+      JWidgets().showMessage(context, msg);
     }
   }
 
