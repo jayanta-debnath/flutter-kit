@@ -312,7 +312,9 @@ class Widgets {
     void Function(String) callback,
   ) async {
     bool hasScanned = false;
-    showDialog<bool>(
+    final MobileScannerController controller = MobileScannerController();
+
+    await showDialog<bool>(
       context: context,
       barrierDismissible: false, // Prevents closing by tapping outside
       builder: (BuildContext dialogContext) {
@@ -326,6 +328,7 @@ class Widgets {
             ),
             child: Center(
               child: MobileScanner(
+                controller: controller,
                 onDetect: (BarcodeCapture barcodeCapture) {
                   if (hasScanned) return;
                   final String? value =
@@ -333,21 +336,42 @@ class Widgets {
                   if (value != null && value.isNotEmpty) {
                     hasScanned = true;
                     callback(value);
-                    Navigator.of(dialogContext).pop();
+                    Navigator.of(dialogContext).pop(true);
                   }
                 },
               ),
             ),
           ),
           actions: [
+            // Flash toggle button using ValueListenableBuilder
+            ValueListenableBuilder<MobileScannerState>(
+              valueListenable: controller,
+              builder: (context, state, child) {
+                // Hide button on Web or devices without a flash
+                if (state.torchState == TorchState.unavailable) {
+                  return const SizedBox.shrink();
+                }
+                final bool isFlashOn = state.torchState == TorchState.on;
+                return IconButton(
+                  icon: Icon(
+                    isFlashOn ? Icons.flash_on : Icons.flash_off,
+                    color: isFlashOn ? Colors.amber : Colors.grey,
+                  ),
+                  onPressed: () => controller.toggleTorch(),
+                );
+              },
+            ),
             OutlinedButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text("Cancel"),
+              child: const Text("Cancel"),
             ),
           ],
         );
       },
     );
+
+    // Important: dispose the controller after the dialog closes
+    controller.dispose();
   }
 
   Future<String?> showCamera({bool square = false, bool lowres = false}) async {
