@@ -342,6 +342,7 @@ class Widgets {
                       barcodeCapture.barcodes.firstOrNull?.rawValue;
                   if (value != null && value.isNotEmpty) {
                     hasScanned = true;
+                    HapticFeedback.vibrate();
                     callback(value);
                     Navigator.of(dialogContext).pop(true);
                   }
@@ -350,7 +351,7 @@ class Widgets {
             ),
           ),
           actions: [
-            // Flash toggle button using ValueListenableBuilder
+            // Flash toggle button
             ValueListenableBuilder<MobileScannerState>(
               valueListenable: controller,
               builder: (context, state, child) {
@@ -377,6 +378,8 @@ class Widgets {
                 );
               },
             ),
+
+            // cancel button
             OutlinedButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: const Text("Cancel"),

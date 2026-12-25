@@ -33,6 +33,7 @@ dependencies:
   table_calendar: ^3.2.0
   url_launcher: ^6.3.1
   web: ^1.1.1
+  
 
 dev_dependencies:
   flutter_test:
@@ -87,3 +88,4 @@ flutter:
         - asset: assets/fonts/Inter/Inter-VariableFont_opsz_wght.ttf
         - asset: assets/fonts/Inter/Inter-Italic-VariableFont_opsz_wght.ttf
           style: italic
+
