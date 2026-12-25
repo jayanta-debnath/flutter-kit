@@ -2,7 +2,6 @@ library;
 
 export 'common/toaster.dart';
 export 'common/datatypes.dart';
-export 'common/const.dart';
 export 'common/fs.dart';
 export 'common/fb.dart';
 export 'common/local_storage.dart';

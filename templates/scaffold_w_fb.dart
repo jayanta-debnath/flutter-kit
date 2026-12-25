@@ -60,7 +60,7 @@ class _SalesState extends State<Sales> {
 
       // read database and populate data
       String dbdate = DateFormat("yyyy-MM-dd").format(DateTime.now());
-      String dbpath = "${Const().dbrootGaruda}/Deepotsava/Sales/$dbdate";
+      String dbpath = "dbrootGaruda}/Deepotsava/Sales/$dbdate";
 
       // refresh all child widgets
 

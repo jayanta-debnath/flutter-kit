@@ -71,7 +71,7 @@ class _NotificationPageState extends State<NotificationPage> {
       if (basics != null) {
         _notifications.clear();
         String dbpath =
-            "${Const().dbrootSangeetSeva}/Notifications/Performers/${basics.mobile}";
+            "dbrootSangeetSeva}/Notifications/Performers/${basics.mobile}";
         if (widget.prefilledNotifications != null) {
           _notifications.addAll(widget.prefilledNotifications!);
         } else {
