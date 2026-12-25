@@ -315,11 +315,10 @@ class Widgets {
 
     // retrieve torch state
     String? torchStatus = await LS().read("BarcodeScannerTorchState");
+    if (!context.mounted) return;
     final MobileScannerController controller = MobileScannerController(
       torchEnabled: (torchStatus == "on") ? true : false,
     );
-
-    if (!context.mounted) return;
 
     await showDialog<bool>(
       context: context,
@@ -327,8 +326,8 @@ class Widgets {
       builder: (BuildContext dialogContext) {
         return AlertDialog(
           content: Container(
-            width: 150,
-            height: 100,
+            width: 200,
+            height: 150,
             decoration: BoxDecoration(
               color: Colors.blue.shade100,
               border: Border.all(color: Colors.blue, width: 2),
@@ -342,7 +341,7 @@ class Widgets {
                       barcodeCapture.barcodes.firstOrNull?.rawValue;
                   if (value != null && value.isNotEmpty) {
                     hasScanned = true;
-                    HapticFeedback.vibrate();
+                    HapticFeedback.mediumImpact();
                     callback(value);
                     Navigator.of(dialogContext).pop(true);
                   }
@@ -394,6 +393,11 @@ class Widgets {
   }
 
   Future<String?> showCamera({bool square = false, bool lowres = false}) async {
+    if (kIsWeb) {
+      Toaster().error("Unsupported platform");
+      return "";
+    }
+
     try {
       final picker = ImagePicker();
 
