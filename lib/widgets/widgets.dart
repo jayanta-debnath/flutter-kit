@@ -312,7 +312,14 @@ class Widgets {
     void Function(String) callback,
   ) async {
     bool hasScanned = false;
-    final MobileScannerController controller = MobileScannerController();
+
+    // retrieve torch state
+    String? torchStatus = await LS().read("BarcodeScannerTorchState");
+    final MobileScannerController controller = MobileScannerController(
+      torchEnabled: (torchStatus == "on") ? true : false,
+    );
+
+    if (!context.mounted) return;
 
     await showDialog<bool>(
       context: context,
@@ -357,7 +364,16 @@ class Widgets {
                     isFlashOn ? Icons.flash_on : Icons.flash_off,
                     color: isFlashOn ? Colors.amber : Colors.grey,
                   ),
-                  onPressed: () => controller.toggleTorch(),
+                  onPressed: () async {
+                    LS().write(
+                      "BarcodeScannerTorchState",
+                      controller.value.torchState == TorchState.on
+                          ? "off"
+                          : "on",
+                    );
+
+                    await controller.toggleTorch();
+                  },
                 );
               },
             ),
