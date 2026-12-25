@@ -86,7 +86,7 @@ class _InventoryState extends State<Inventory> {
                   child: Column(
                     children: [
                       // leave some space at top
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
 
                       // your widgets here
                       Widgets().createTopLevelCard(
@@ -98,7 +98,7 @@ class _InventoryState extends State<Inventory> {
                       ),
 
                       // leave some space at bottom
-                      SizedBox(height: 100),
+                      const SizedBox(height: 100),
                     ],
                   ),
                 ),

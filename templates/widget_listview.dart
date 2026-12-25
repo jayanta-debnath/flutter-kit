@@ -74,12 +74,12 @@ class TabSettingsState extends State<TabSettings> {
                 itemBuilder: (BuildContext context, int index) {
                   // leave some space on top
                   if (index == 0) {
-                    return SizedBox(height: 10);
+                    return const SizedBox(height: 10);
                   }
 
                   // leave some space at the bottom
                   if (index == _events.length + 1) {
-                    return SizedBox(height: 100);
+                    return const SizedBox(height: 100);
                   }
 
                   // the actual list widgets

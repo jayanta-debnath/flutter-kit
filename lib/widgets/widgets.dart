@@ -603,7 +603,7 @@ class Widgets {
       if (actions.isNotEmpty) {
         for (var action in actions) {
           paddedActions.add(action);
-          paddedActions.add(SizedBox(width: 10));
+          paddedActions.add(const SizedBox(width: 10));
         }
       }
 
@@ -632,7 +632,7 @@ class Widgets {
                 // Ensures the height is based on the child
                 child: Column(
                   children: [
-                    if (!kIsWeb) SizedBox(height: 50),
+                    if (!kIsWeb) const SizedBox(height: 50),
                     createTopLevelCard(
                       context: context,
                       title: title,
@@ -640,7 +640,7 @@ class Widgets {
                         child: Column(
                           children: [
                             child,
-                            SizedBox(height: 10),
+                            const SizedBox(height: 10),
                             if (paddedActions.isNotEmpty)
                               createResponsiveRow(context, paddedActions),
                           ],

@@ -47,7 +47,7 @@ class ListTileCompact extends StatelessWidget {
             children: [
               // leading
               if (leading != null) leading!,
-              if (leading != null) SizedBox(width: 4),
+              if (leading != null) const SizedBox(width: 4),
 
               if (title != null || subtitle != null)
                 Expanded(

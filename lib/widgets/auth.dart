@@ -224,7 +224,7 @@ class _AuthDialogState extends State<AuthDialog> {
                 ),
 
                 // mobile number field
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 if (!_verified)
                   TextFormField(
                     controller: _mobileNumberController,
@@ -240,7 +240,7 @@ class _AuthDialogState extends State<AuthDialog> {
                   ),
 
                 // OTP field
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 if (_verified)
                   TextFormField(
                     controller: _otpController,
