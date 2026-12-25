@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutterkit/flutterkit.dart';
+import 'package:flutter_kit/flutter_kit.dart';
 
 /// A reusable widget that displays a horizontal bar chart with a percentage value.
 ///

@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
-import 'package:flutterkit/flutterkit.dart';
+import 'package:flutter_kit/flutter_kit.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -273,9 +273,7 @@ class Utils {
     bool? deleteFile,
   }) async {
     // parse config
-    final configFileStr = await rootBundle.loadString(
-      'config/app_config.yaml',
-    );
+    final configFileStr = await rootBundle.loadString('config/app_config.yaml');
     final config = loadYaml(configFileStr);
     final scriptUrl = config['gdrive_upload_url'] as String;
     print(scriptUrl);
