@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:flutter_kit/flutter_kit.dart';
@@ -259,6 +259,7 @@ class Utils {
     await LS().write('userbasics', jsonEncode(userbasics.toJson()));
   }
 
+  // sample usage: Utils().tryExecute(() => File(path).delete());
   Future<T?> tryExecute<T>(FutureOr<T> Function() callback) async {
     try {
       return await callback();
@@ -267,11 +268,7 @@ class Utils {
     }
   }
 
-  Future<void> uploadFileToDrive(
-    String path,
-    String fileName, {
-    bool? deleteFile,
-  }) async {
+  Future<void> uploadFileToDrive(String path, String fileName) async {
     // parse config
     final configFileStr = await rootBundle.loadString('config/app_config.yaml');
     final config = loadYaml(configFileStr);
@@ -298,10 +295,6 @@ class Utils {
       // nothing to do
     } else {
       Toaster().error('Upload Failed');
-    }
-
-    if (deleteFile != null && deleteFile) {
-      Utils().tryExecute(() => file.delete());
     }
   }
 

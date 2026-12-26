@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Imagine a card with a text field and a button:
 // - primaryColor (dark): AppBar background, buttons, icons, focused labels

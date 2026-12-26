@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A responsive scaffold that adapts its layout based on screen size
 class ResponsiveScaffold extends StatefulWidget {
