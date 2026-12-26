@@ -268,7 +268,10 @@ class Utils {
     }
   }
 
-  Future<void> uploadFileToDrive(String path, String fileName) async {
+  // return true if success, false if failed
+  Future<bool> uploadFileToDrive(String path, String fileName) async {
+    bool ret = true;
+
     // parse config
     final configFileStr = await rootBundle.loadString('config/app_config.yaml');
     final config = loadYaml(configFileStr);
@@ -281,21 +284,29 @@ class Utils {
     List<int> fileBytes = await file.readAsBytes();
     String base64File = base64Encode(fileBytes);
 
-    final response = await http.post(
-      Uri.parse(scriptUrl),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'fileName': fileName,
-        'mimeType': 'image/jpeg', // Change based on your file type
-        'fileBase64': base64File,
-      }),
-    );
+    try {
+      final response = await http.post(
+        Uri.parse(scriptUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'fileName': fileName,
+          'mimeType': 'image/jpeg', // Change based on your file type
+          'fileBase64': base64File,
+        }),
+      );
 
-    if (response.statusCode == 200 || response.statusCode == 302) {
-      // nothing to do
-    } else {
-      Toaster().error('Upload Failed');
+      if (response.statusCode == 200 || response.statusCode == 302) {
+        // nothing to do
+      } else {
+        Toaster().error('Upload Failed');
+        ret = false;
+      }
+    } catch (e) {
+      Toaster().error("Failed to upload: ${e.toString()}");
+      ret = false;
     }
+
+    return ret;
   }
 
   String convertTimestampToDbKey(DateTime timestamp) {
