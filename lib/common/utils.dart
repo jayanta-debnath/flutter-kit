@@ -273,7 +273,9 @@ class Utils {
     bool ret = true;
 
     // parse config
-    final configFileStr = await rootBundle.loadString('config/app_config.yaml');
+    final configFileStr = await rootBundle.loadString(
+      'config/kcd-scanner-config.yaml',
+    );
     final config = loadYaml(configFileStr);
     final scriptUrl = config['gdrive_upload_url'] as String;
     print(scriptUrl);
