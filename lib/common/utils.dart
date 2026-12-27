@@ -1,13 +1,17 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
-import 'package:flutterkit/flutterkit.dart';
+import 'package:flutter_kit/flutter_kit.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:yaml/yaml.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 class Utils {
   static final Utils _instance = Utils._internal();
@@ -62,28 +66,7 @@ class Utils {
         msg += "\n\nPlease contact admin for new version";
       }
 
-      Widgets().showMessage(context, msg);
-    }
-  }
-
-  Future<bool> checkPermission(String seva) async {
-    UserBasics? basics = getUserBasics();
-    if (basics == null) {
-      await fetchUserBasics();
-      basics = getUserBasics();
-      if (basics == null) {
-        Toaster().error("Could not fetch user details");
-        return false;
-      }
-    }
-
-    List mobiles = await FB().getList(
-      path: "${Const().dbrootGaruda}/Settings/UserManagement/$seva",
-    );
-    if (mobiles.isNotEmpty && mobiles.contains(basics.mobile)) {
-      return true;
-    } else {
-      return false;
+      JWidgets().showMessage(context, msg);
     }
   }
 
@@ -135,21 +118,6 @@ class Utils {
     return _userbasics;
   }
 
-  Future<bool> getAdminStatus() async {
-    UserBasics? basics = await fetchOrGetUserBasics();
-    if (basics != null) {
-      List adminsRaw = await FB().getList(
-        path: "${Const().dbrootGaruda}/Settings/UserManagement/Admin",
-      );
-      List<String> admins = adminsRaw.map((e) => e.toString()).toList();
-      if (admins.contains(basics.mobile)) {
-        return true;
-      }
-    }
-
-    return false;
-  }
-
   String getFestivalIcon(String festival) {
     for (var seva in festivalIcons) {
       if (seva['name'] == festival) {
@@ -192,28 +160,6 @@ class Utils {
 
   List<Map<String, String>> festivalIcons = [];
   UserBasics? _userbasics;
-
-  Color? getNityaSevaAmountColor(String? amount) {
-    // Default to a light grey background if amount/color not found
-    final Color? defaultColor = Colors.grey[200];
-    if (amount == null) return defaultColor;
-
-    final List amounts = Const().nityaSeva['amounts'] ?? [];
-    for (final item in amounts) {
-      if (item is Map<String, dynamic>) {
-        final String key = item.keys.first;
-        if (key == amount) {
-          final dynamic value = item[key];
-          if (value is Map<String, dynamic>) {
-            final dynamic c = value['color'];
-            if (c is Color) return c;
-          }
-        }
-      }
-    }
-
-    return defaultColor;
-  }
 
   Color getRandomDarkColor() {
     final random = Random();
@@ -313,263 +259,63 @@ class Utils {
     await LS().write('userbasics', jsonEncode(userbasics.toJson()));
   }
 
+  // sample usage: Utils().tryExecute(() => File(path).delete());
+  Future<T?> tryExecute<T>(FutureOr<T> Function() callback) async {
+    try {
+      return await callback();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // return true if success, false if failed
+  Future<bool> uploadFileToDrive(String path, String fileName) async {
+    bool ret = true;
+
+    // parse config
+    final configFileStr = await rootBundle.loadString(
+      'config/kcd-scanner-config.yaml',
+    );
+    final config = loadYaml(configFileStr);
+    final scriptUrl = config['gdrive_upload_url'] as String;
+    print(scriptUrl);
+
+    File file = File(path);
+
+    // Read file as bytes and encode to Base64
+    List<int> fileBytes = await file.readAsBytes();
+    String base64File = base64Encode(fileBytes);
+
+    try {
+      final response = await http.post(
+        Uri.parse(scriptUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'fileName': fileName,
+          'mimeType': 'image/jpeg', // Change based on your file type
+          'fileBase64': base64File,
+        }),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 302) {
+        // nothing to do
+      } else {
+        Toaster().error('Upload Failed');
+        ret = false;
+      }
+    } catch (e) {
+      Toaster().error("Failed to upload: ${e.toString()}");
+      ret = false;
+    }
+
+    return ret;
+  }
+
   String convertTimestampToDbKey(DateTime timestamp) {
     return timestamp.toIso8601String().replaceAll(".", "^");
   }
 
-  Future<bool> isAdmin() async {
-    UserBasics? basics = getUserBasics();
-    if (basics == null) {
-      await fetchUserBasics();
-      basics = getUserBasics();
-      if (basics == null) {
-        Toaster().error("Could not fetch user details");
-        return false;
-      }
-    }
-
-    List adminsRaw = await FB().getList(
-      path: "${Const().dbrootGaruda}/Settings/UserManagement/Admin",
-    );
-    List<String> admins = adminsRaw.map((e) => e.toString()).toList();
-    if (admins.isNotEmpty && admins.contains(basics.mobile)) {
-      return true;
-    } else {
-      return false;
-    }
-  }
-
   bool isDateWeekend(DateTime date) {
     return date.weekday == DateTime.saturday || date.weekday == DateTime.sunday;
-  }
-
-  Future<String?> getLastActiveNityaSeva() async {
-    DateTime now = DateTime.now();
-    DateTime startDate = DateTime(now.year, now.month - 1, 1);
-    Map<String, dynamic> sessions = await FB().getValuesByDateRange(
-      path: "${Const().dbrootGaruda}/NityaSeva",
-      startDate: startDate,
-    );
-
-    if (sessions.isEmpty) {
-      Toaster().error("No sessions found in the last month");
-      return null;
-    }
-
-    List<String> sessionKeys = sessions.keys.toList();
-    sessionKeys.sort();
-
-    for (int i = sessionKeys.length - 1; i >= 0; i--) {
-      String key = sessionKeys[i];
-      if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(key)) {
-        continue;
-      }
-      var value = sessions[key];
-
-      // If value is a nested map, traverse deeper
-      if (value is Map && value.isNotEmpty) {
-        // Get the last key in the nested map
-        var nestedKeys = value.keys.toList();
-        nestedKeys.sort();
-
-        for (int i = nestedKeys.length - 1; i >= 0; i--) {
-          var k = nestedKeys[i];
-          var s = value[k];
-
-          if (s is Map && s.isNotEmpty) {
-            if (s['Tickets'] != null && s['Tickets'].isNotEmpty) {
-              Session session = Utils().convertRawToDatatype(
-                s['Settings'],
-                Session.fromJson,
-              );
-              if (session.name == "Nitya Seva") {
-                return "${Const().dbrootGaruda}/NityaSeva/$key/$k";
-              }
-            }
-          }
-        }
-      }
-    }
-
-    return null;
-  }
-
-  Future<SessionLock?> lockSession({
-    required BuildContext context,
-    required String sessionPath,
-    String? username,
-    bool? silent,
-  }) async {
-    bool? confirm;
-
-    if (silent == null || (!silent)) {
-      confirm = await showDialog<bool>(
-        context: context,
-        builder: (BuildContext dialogContext) {
-          return AlertDialog(
-            title: const Text('Lock Session'),
-            content: const Text('Are you sure you want to lock this session?'),
-            actions: <Widget>[
-              TextButton(
-                child: const Text('No'),
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-              ),
-              TextButton(
-                child: const Text('Yes'),
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-              ),
-            ],
-          );
-        },
-      );
-    } else {
-      confirm = true;
-    }
-
-    if (confirm != true) {
-      return null;
-    }
-
-    SessionLock? sessionLock;
-
-    // get the session
-    var sessionJson = await FB().getJson(path: "$sessionPath/Settings");
-    if (sessionJson.isEmpty) {
-      Toaster().error("Unable to lock. Session not found");
-      return null;
-    }
-    Session session = Session.fromJson(sessionJson);
-
-    sessionLock = session.sessionLock;
-    if (sessionLock == null) {
-      sessionLock = SessionLock(isLocked: true);
-    } else {
-      sessionLock.isLocked = true;
-    }
-    sessionLock.lockedBy = username ?? "Autolock";
-    sessionLock.lockedTime = DateTime.now();
-
-    // push to fb
-    await FB().setJson(
-      path: "$sessionPath/Settings/sessionLock",
-      json: sessionLock.toJson(),
-    );
-
-    // store the last used ticket numbers
-    if (session.name == "Nitya Seva") {
-      // locking only the last active session will update ticket numbers
-      String? lastActiveSessionPath = await getLastActiveNityaSeva();
-      if (sessionPath == lastActiveSessionPath) {
-        String ticketNumbersPath =
-            "${Const().dbrootGaruda}/NityaSeva/NextTicketNumbers";
-        Map<String, dynamic> nextTicketNumbers = await FB().getJson(
-          path: ticketNumbersPath,
-          silent: true,
-        );
-
-        String ticketsPath = "$sessionPath/Tickets";
-        var t = await FB().getJson(path: ticketsPath, silent: true);
-        if (t.isNotEmpty) {
-          List<Ticket> tickets =
-              t.entries
-                  .map(
-                    (entry) => Utils().convertRawToDatatype(
-                      entry.value,
-                      Ticket.fromJson,
-                    ),
-                  )
-                  .toList();
-          tickets.sort((a, b) => a.ticketNumber.compareTo(b.ticketNumber));
-          for (Ticket ticket in tickets) {
-            String amount = ticket.amount.toString();
-            int storedTicketNumber =
-                int.tryParse(nextTicketNumbers[amount].split(":").last) ?? 1;
-            if (ticket.ticketNumber >= storedTicketNumber) {
-              String storedBookNumber =
-                  nextTicketNumbers[amount].split(":").first;
-              int nextBookNumber = int.tryParse(storedBookNumber) ?? 1;
-              if (ticket.ticketNumber % 100 == 0) {
-                nextBookNumber++;
-              }
-              nextTicketNumbers[amount] =
-                  "$nextBookNumber:${ticket.ticketNumber + 1}";
-            }
-          }
-          await FB().setJson(path: ticketNumbersPath, json: nextTicketNumbers);
-        }
-      }
-    }
-    ;
-
-    return sessionLock;
-  }
-
-  Future<SessionLock?> unlockSession({
-    required BuildContext context,
-    required String sessionPath,
-  }) async {
-    // get the session
-    var sessionJson = await FB().getJson(path: "$sessionPath/Settings");
-    if (sessionJson.isEmpty) {
-      Toaster().error("Unable to lock. Session not found");
-      return null;
-    }
-    Session session = Session.fromJson(sessionJson);
-
-    // check if user is admin
-    List adminsRaw = await FB().getList(
-      path: "${Const().dbrootGaruda}/Settings/UserManagement/Admin",
-    );
-    List<String> admins = adminsRaw.map((e) => e.toString()).toList();
-    UserBasics? user = Utils().getUserBasics();
-    if (user == null || user.name.isEmpty) {
-      await Utils().fetchUserBasics();
-      user = Utils().getUserBasics();
-    }
-    if (user == null) {
-      Widgets().showMessage(
-        context,
-        "You cannot unlock the session. Please contact admin to do it.",
-      );
-      return null;
-    }
-    if (!admins.contains(user.mobile)) {
-      Widgets().showMessage(
-        context,
-        "You cannot unlock the session. Please contact admin to do it.",
-      );
-      return null;
-    }
-
-    SessionLock? sessionLock;
-
-    await Widgets().showConfirmDialog(
-      context,
-      "Are you sure to unlock this session? Tickets can be added or modified after this.",
-      "Unlock",
-      () async {
-        // push to fb
-
-        if (session.sessionLock == null) {
-          sessionLock = SessionLock(
-            isLocked: false,
-            unlockedBy: user!.name,
-            unlockedTime: DateTime.now(),
-          );
-        } else {
-          sessionLock = session.sessionLock!;
-          sessionLock!.isLocked = false;
-          sessionLock!.unlockedBy = user!.name;
-          sessionLock!.unlockedTime = DateTime.now();
-        }
-
-        await FB().setJson(
-          path: "$sessionPath/Settings/sessionLock",
-          json: sessionLock!.toJson(),
-        );
-      },
-    );
-
-    return sessionLock;
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class YearHeader extends StatefulWidget {
   final void Function(int)? onYearChanged;
@@ -234,7 +234,7 @@ class _YearChip extends StatelessWidget {
             color:
                 selected
                     ? null
-                    : theme.colorScheme.surfaceVariant.withOpacity(0.25),
+                    : theme.colorScheme.surfaceContainerHighest.withOpacity(0.25),
             boxShadow:
                 selected
                     ? [

@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:firebase_database/firebase_database.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:synchronized/synchronized.dart';
-import 'package:flutterkit/flutterkit.dart';
+import 'package:flutter_kit/flutter_kit.dart';
 
 class Sales extends StatefulWidget {
   final String title;
@@ -60,7 +60,7 @@ class _SalesState extends State<Sales> {
 
       // read database and populate data
       String dbdate = DateFormat("yyyy-MM-dd").format(DateTime.now());
-      String dbpath = "${Const().dbrootGaruda}/Deepotsava/Sales/$dbdate";
+      String dbpath = "dbrootGaruda}/Deepotsava/Sales/$dbdate";
 
       // refresh all child widgets
 
@@ -143,12 +143,12 @@ class _SalesState extends State<Sales> {
                   child: Column(
                     children: [
                       // leave some space at top
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
 
                       // your widgets here
 
                       // leave some space at bottom
-                      SizedBox(height: 100),
+                      const SizedBox(height: 100),
                     ],
                   ),
                 ),

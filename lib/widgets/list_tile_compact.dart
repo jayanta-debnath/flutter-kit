@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A custom ListTile widget with zero padding for child contents.
 class ListTileCompact extends StatelessWidget {
@@ -47,7 +47,7 @@ class ListTileCompact extends StatelessWidget {
             children: [
               // leading
               if (leading != null) leading!,
-              if (leading != null) SizedBox(width: 4),
+              if (leading != null) const SizedBox(width: 4),
 
               if (title != null || subtitle != null)
                 Expanded(

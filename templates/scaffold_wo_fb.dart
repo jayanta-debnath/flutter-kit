@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:synchronized/synchronized.dart';
-import 'package:flutterkit/flutterkit.dart';
+import 'package:flutter_kit/flutter_kit.dart';
 
 class Inventory extends StatefulWidget {
   final String title;
@@ -86,10 +86,10 @@ class _InventoryState extends State<Inventory> {
                   child: Column(
                     children: [
                       // leave some space at top
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
 
                       // your widgets here
-                      Widgets().createTopLevelCard(
+                      JWidgets().createTopLevelCard(
                         context: context,
                         child: ListTile(
                           title: Text("Hello World"),
@@ -98,7 +98,7 @@ class _InventoryState extends State<Inventory> {
                       ),
 
                       // leave some space at bottom
-                      SizedBox(height: 100),
+                      const SizedBox(height: 100),
                     ],
                   ),
                 ),

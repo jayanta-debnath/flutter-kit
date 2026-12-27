@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:firebase_database/firebase_database.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:synchronized/synchronized.dart';
-import 'package:flutterkit/flutterkit.dart';
+import 'package:flutter_kit/flutter_kit.dart';
 
 class NotificationPage extends StatefulWidget {
   final String title;
@@ -71,7 +71,7 @@ class _NotificationPageState extends State<NotificationPage> {
       if (basics != null) {
         _notifications.clear();
         String dbpath =
-            "${Const().dbrootSangeetSeva}/Notifications/Performers/${basics.mobile}";
+            "dbrootSangeetSeva}/Notifications/Performers/${basics.mobile}";
         if (widget.prefilledNotifications != null) {
           _notifications.addAll(widget.prefilledNotifications!);
         } else {

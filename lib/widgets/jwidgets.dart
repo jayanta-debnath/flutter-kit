@@ -1,18 +1,24 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
-import 'package:flutterkit/flutterkit.dart';
-import 'package:flutter_colorpicker/flutter_colorpicker.dart';
+import 'dart:io';
+import 'dart:ui' as ui;
 
-class Widgets {
-  static final Widgets _instance = Widgets._internal();
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_kit/flutter_kit.dart';
+import 'package:flutter_colorpicker/flutter_colorpicker.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+
+class JWidgets {
+  static final JWidgets _instance = JWidgets._internal();
   static final double maxCardWidth = 400;
   static final double maxScreenHeight = 1000;
 
-  factory Widgets() {
+  factory JWidgets() {
     return _instance;
   }
 
-  Widgets._internal() {
+  JWidgets._internal() {
     // init
   }
 
@@ -223,7 +229,7 @@ class Widgets {
           Divider(
             height: 1,
             thickness: 0.5,
-            color: Colors.grey.withOpacity(0.3),
+            color: Colors.grey.withValues(alpha: 0.3),
           ),
       ],
     );
@@ -300,6 +306,162 @@ class Widgets {
     );
   }
 
+  Future<void> showBarcodeScanner(
+    BuildContext context,
+    void Function(String) callback,
+  ) async {
+    bool hasScanned = false;
+
+    // retrieve torch state
+    String? torchStatus = await LS().read("BarcodeScannerTorchState");
+    if (!context.mounted) return;
+    final MobileScannerController controller = MobileScannerController(
+      torchEnabled: (torchStatus == "on") ? true : false,
+    );
+
+    await showDialog<bool>(
+      context: context,
+      barrierDismissible: false, // Prevents closing by tapping outside
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          content: Container(
+            width: 200,
+            height: 150,
+            decoration: BoxDecoration(
+              color: Colors.blue.shade100,
+              border: Border.all(color: Colors.blue, width: 2),
+            ),
+            child: Center(
+              child: MobileScanner(
+                controller: controller,
+                onDetect: (BarcodeCapture barcodeCapture) {
+                  if (hasScanned) return;
+                  final String? value =
+                      barcodeCapture.barcodes.firstOrNull?.rawValue;
+                  if (value != null && value.isNotEmpty) {
+                    hasScanned = true;
+                    HapticFeedback.mediumImpact();
+                    callback(value);
+                    Navigator.of(dialogContext).pop(true);
+                  }
+                },
+              ),
+            ),
+          ),
+          actions: [
+            // Flash toggle button
+            ValueListenableBuilder<MobileScannerState>(
+              valueListenable: controller,
+              builder: (context, state, child) {
+                // Hide button on Web or devices without a flash
+                if (state.torchState == TorchState.unavailable) {
+                  return const SizedBox.shrink();
+                }
+                final bool isFlashOn = state.torchState == TorchState.on;
+                return IconButton(
+                  icon: Icon(
+                    isFlashOn ? Icons.flash_on : Icons.flash_off,
+                    color: isFlashOn ? Colors.amber : Colors.grey,
+                  ),
+                  onPressed: () async {
+                    LS().write(
+                      "BarcodeScannerTorchState",
+                      controller.value.torchState == TorchState.on
+                          ? "off"
+                          : "on",
+                    );
+
+                    await controller.toggleTorch();
+                  },
+                );
+              },
+            ),
+
+            // cancel button
+            OutlinedButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text("Cancel"),
+            ),
+          ],
+        );
+      },
+    );
+
+    // Important: dispose the controller after the dialog closes
+    controller.dispose();
+  }
+
+  Future<String?> showCamera({bool square = false, bool lowres = false}) async {
+    if (kIsWeb) {
+      Toaster().error("Unsupported platform");
+      return "";
+    }
+
+    try {
+      final picker = ImagePicker();
+
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.camera,
+        // Native resize: dramatically speeds up capture, decoding, and cropping
+        maxWidth: lowres ? 800 : 1920,
+        maxHeight: lowres ? 800 : 1920,
+        imageQuality: lowres ? 75 : 90, // Must be 0–100
+      );
+
+      if (image == null) {
+        debugPrint('No image picked (User cancelled)');
+        return null;
+      }
+
+      if (square && !kIsWeb) {
+        return await _cropToSquare(image);
+      }
+
+      return image.path;
+    } catch (e) {
+      debugPrint('Error opening camera: $e');
+      rethrow;
+    }
+  }
+
+  Future<String> _cropToSquare(XFile image) async {
+    final Uint8List bytes = await image.readAsBytes();
+    final ui.Codec codec = await ui.instantiateImageCodec(bytes);
+    final ui.FrameInfo frame = await codec.getNextFrame();
+    final ui.Image src = frame.image;
+
+    final int size = src.width < src.height ? src.width : src.height;
+    final double offsetX = (src.width - size) / 2;
+    final double offsetY = (src.height - size) / 2;
+
+    final ui.PictureRecorder recorder = ui.PictureRecorder();
+    final ui.Canvas canvas = ui.Canvas(recorder);
+    canvas.drawImageRect(
+      src,
+      Rect.fromLTWH(offsetX, offsetY, size.toDouble(), size.toDouble()),
+      Rect.fromLTWH(0, 0, size.toDouble(), size.toDouble()),
+      Paint(),
+    );
+
+    final ui.Image cropped = await recorder.endRecording().toImage(size, size);
+    final ByteData? byteData = await cropped.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
+    src.dispose();
+    cropped.dispose();
+    codec.dispose();
+
+    if (byteData == null) {
+      throw Exception('Failed to encode cropped image');
+    }
+
+    final File outFile = File('${image.path}_square.png');
+    await outFile.writeAsBytes(byteData.buffer.asUint8List());
+
+    File(image.path).delete();
+    return outFile.path;
+  }
+
   Widget showColorpicker({
     required BuildContext context,
     required void Function(String) onColorSelected,
@@ -337,7 +499,7 @@ class Widgets {
                   child: const Text("Select"),
                   onPressed: () {
                     onColorSelected(
-                      tempColor.value.toRadixString(16).substring(2),
+                      tempColor.toARGB32().toRadixString(16).substring(2),
                     );
                     Navigator.of(context).pop(tempColor);
                   },
@@ -440,7 +602,7 @@ class Widgets {
       if (actions.isNotEmpty) {
         for (var action in actions) {
           paddedActions.add(action);
-          paddedActions.add(SizedBox(width: 10));
+          paddedActions.add(const SizedBox(width: 10));
         }
       }
 
@@ -469,7 +631,7 @@ class Widgets {
                 // Ensures the height is based on the child
                 child: Column(
                   children: [
-                    if (!kIsWeb) SizedBox(height: 50),
+                    if (!kIsWeb) const SizedBox(height: 50),
                     createTopLevelCard(
                       context: context,
                       title: title,
@@ -477,7 +639,7 @@ class Widgets {
                         child: Column(
                           children: [
                             child,
-                            SizedBox(height: 10),
+                            const SizedBox(height: 10),
                             if (paddedActions.isNotEmpty)
                               createResponsiveRow(context, paddedActions),
                           ],

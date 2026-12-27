@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutterkit/flutterkit.dart';
+import 'package:flutter_kit/flutter_kit.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:synchronized/synchronized.dart';
@@ -224,7 +224,7 @@ class _AuthDialogState extends State<AuthDialog> {
                 ),
 
                 // mobile number field
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 if (!_verified)
                   TextFormField(
                     controller: _mobileNumberController,
@@ -240,7 +240,7 @@ class _AuthDialogState extends State<AuthDialog> {
                   ),
 
                 // OTP field
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 if (_verified)
                   TextFormField(
                     controller: _otpController,
