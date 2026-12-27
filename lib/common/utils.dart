@@ -10,7 +10,7 @@ import 'package:flutter_kit/flutter_kit.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:yaml/yaml.dart';
+import 'package:toml/toml.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 class Utils {
@@ -274,9 +274,9 @@ class Utils {
 
     // parse config
     final configFileStr = await rootBundle.loadString(
-      'config/kcd-scanner-config.yaml',
+      'config/kcd-scanner-config.toml',
     );
-    final config = loadYaml(configFileStr);
+    final config = TomlDocument.parse(configFileStr).toMap();
     final scriptUrl = config['gdrive_upload_url'] as String;
     print(scriptUrl);
 
