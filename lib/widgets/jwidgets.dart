@@ -229,7 +229,7 @@ class JWidgets {
           Divider(
             height: 1,
             thickness: 0.5,
-            color: Colors.grey.withOpacity(0.3),
+            color: Colors.grey.withValues(alpha: 0.3),
           ),
       ],
     );
@@ -499,7 +499,7 @@ class JWidgets {
                   child: const Text("Select"),
                   onPressed: () {
                     onColorSelected(
-                      tempColor.value.toRadixString(16).substring(2),
+                      tempColor.toARGB32().toRadixString(16).substring(2),
                     );
                     Navigator.of(context).pop(tempColor);
                   },

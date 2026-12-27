@@ -234,7 +234,7 @@ class _YearChip extends StatelessWidget {
             color:
                 selected
                     ? null
-                    : theme.colorScheme.surfaceVariant.withOpacity(0.25),
+                    : theme.colorScheme.surfaceContainerHighest.withOpacity(0.25),
             boxShadow:
                 selected
                     ? [
