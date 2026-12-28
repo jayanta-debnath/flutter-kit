@@ -278,7 +278,6 @@ class Utils {
     );
     final config = TomlDocument.parse(configFileStr).toMap();
     final scriptUrl = config['gdrive_upload_url'] as String;
-    print(scriptUrl);
 
     File file = File(path);
 

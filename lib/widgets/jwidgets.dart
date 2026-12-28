@@ -391,7 +391,7 @@ class JWidgets {
     controller.dispose();
   }
 
-  Future<String?> showCamera({bool square = false, bool lowres = false}) async {
+  Future<String?> showCamera({bool lowres = false}) async {
     if (kIsWeb) {
       Toaster().error("Unsupported platform");
       return "";
@@ -413,53 +413,11 @@ class JWidgets {
         return null;
       }
 
-      if (square && !kIsWeb) {
-        return await _cropToSquare(image);
-      }
-
       return image.path;
     } catch (e) {
       debugPrint('Error opening camera: $e');
       rethrow;
     }
-  }
-
-  Future<String> _cropToSquare(XFile image) async {
-    final Uint8List bytes = await image.readAsBytes();
-    final ui.Codec codec = await ui.instantiateImageCodec(bytes);
-    final ui.FrameInfo frame = await codec.getNextFrame();
-    final ui.Image src = frame.image;
-
-    final int size = src.width < src.height ? src.width : src.height;
-    final double offsetX = (src.width - size) / 2;
-    final double offsetY = (src.height - size) / 2;
-
-    final ui.PictureRecorder recorder = ui.PictureRecorder();
-    final ui.Canvas canvas = ui.Canvas(recorder);
-    canvas.drawImageRect(
-      src,
-      Rect.fromLTWH(offsetX, offsetY, size.toDouble(), size.toDouble()),
-      Rect.fromLTWH(0, 0, size.toDouble(), size.toDouble()),
-      Paint(),
-    );
-
-    final ui.Image cropped = await recorder.endRecording().toImage(size, size);
-    final ByteData? byteData = await cropped.toByteData(
-      format: ui.ImageByteFormat.png,
-    );
-    src.dispose();
-    cropped.dispose();
-    codec.dispose();
-
-    if (byteData == null) {
-      throw Exception('Failed to encode cropped image');
-    }
-
-    final File outFile = File('${image.path}_square.png');
-    await outFile.writeAsBytes(byteData.buffer.asUint8List());
-
-    File(image.path).delete();
-    return outFile.path;
   }
 
   Widget showColorpicker({
