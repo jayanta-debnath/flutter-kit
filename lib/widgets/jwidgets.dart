@@ -401,9 +401,9 @@ class JWidgets {
       final XFile? image = await picker.pickImage(
         source: ImageSource.camera,
         // Native resize: dramatically speeds up capture, decoding, and cropping
-        maxWidth: lowres ? 800 : 1920,
-        maxHeight: lowres ? 800 : 1920,
-        imageQuality: lowres ? 75 : 90, // Must be 0–100
+        maxWidth: lowres ? 1280 : 1920,
+        maxHeight: lowres ? 1280 : 1920,
+        imageQuality: lowres ? 85 : 90, // Must be 0–100
       );
 
       if (image == null) {
